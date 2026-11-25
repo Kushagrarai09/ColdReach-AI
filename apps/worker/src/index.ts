@@ -6,7 +6,7 @@ dotenv.config({ path: '../../.env' }); dotenv.config();
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const redisUrl = new URL(process.env.REDIS_URL || 'redis://localhost:6379');
 const connection = { host: redisUrl.hostname, port: Number(redisUrl.port || 6379), ...(redisUrl.password ? { password: redisUrl.password } : {}) };
-const dryRun = String(process.env.DRY_RUN || 'true').toLowerCase() !== 'false';
+const dryRun = String(process.env.DRY_RUN || 'false').toLowerCase() !== 'false';
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com', port: 465, secure: true,
   auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD }

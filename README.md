@@ -4,7 +4,7 @@
 
 ColdReach AI helps you keep contacts, write an email once, add one or many recipients, review the message, and send it through your connected Gmail account.
 
-> **Project status:** Development MVP. Start with `DRY_RUN=true` and test with an email address you own. This project has not been production-hardened for bulk sending.
+> **Project status:** Development MVP. Real SMTP sending is enabled when `DRY_RUN` is unset; set `DRY_RUN=true` to simulate sends while testing. Test with an email address you own. This project has not been production-hardened for bulk sending.
 
 ## What can I do with ColdReach AI?
 
