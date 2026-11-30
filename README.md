@@ -290,6 +290,57 @@ Make sure Redis is running and the worker is using the correct Redis URL from `.
 - Check whether your account or Workspace administrator allows App Passwords.
 - Never use your regular Gmail password.
 
+## Contributing
+
+Contributions are welcome, including bug fixes, documentation, tests, and UI improvements. For a larger change, [open an issue](https://github.com/Kushagrarai09/ColdReach-AI/issues/new) first. Small, focused fixes can go directly to a pull request.
+
+### Make your first pull request
+
+1. Fork this repository on GitHub.
+2. Replace `YOUR-GITHUB-USERNAME` with your GitHub username, then clone your fork and add the main repository as `upstream`:
+
+   ```powershell
+   git clone https://github.com/YOUR-GITHUB-USERNAME/ColdReach-AI.git
+   cd ColdReach-AI
+   git remote add upstream https://github.com/Kushagrarai09/ColdReach-AI.git
+   ```
+
+3. Create a branch for your change:
+
+   ```powershell
+   git checkout -b feat/short-description
+   ```
+
+4. Follow [the local setup instructions](#run-the-project-on-windows), then make a focused change.
+5. Run the project build from the repository root:
+
+   ```powershell
+   npm run build
+   ```
+
+   If you change the database schema, also validate it against your local development database with `npm run db:init`.
+6. Commit and push your branch:
+
+   ```powershell
+   git add .
+   git status
+   git diff --cached --check
+   git commit -m "Describe your change"
+   git push -u origin feat/short-description
+   ```
+
+7. [Open a pull request](https://github.com/Kushagrarai09/ColdReach-AI/pulls) and select `main` as the base branch.
+
+### Pull request checklist
+
+- Explain the problem and what your change does; link a related issue if there is one.
+- Include the checks you ran and their results. For UI changes, add a screenshot when useful.
+- Mention database, environment-variable, or email-sending behavior changes.
+- Keep secrets, `.env` files, real recipient lists, and personal data out of commits and screenshots.
+- Email sending is real: do not send test messages to anyone except an address you control.
+
+This project is internal-use and local-only; do not expose a development instance to the public internet.
+
 ## Current limitations and production checklist
 
 This is a **development MVP**, not a production-ready bulk email service. Important limitations:
@@ -327,6 +378,10 @@ ColdReach-AI/
 - **Node.js:** https://nodejs.org/
 - **Docker Desktop:** https://www.docker.com/products/docker-desktop/
 - **Google App Password help:** https://support.google.com/accounts/answer/185833
+
+## License
+
+There is currently no `LICENSE` file in this repository. A license must be chosen and added before others can rely on permission to reuse or redistribute the project.
 
 ---
 
