@@ -1,14 +1,18 @@
 # ColdReach AI
 
-**A simple cold-email campaign manager built with Next.js, Node.js, PostgreSQL, Redis, and Gmail SMTP.**
+**A simple job application and email outreach manager built with Next.js, Node.js, PostgreSQL, Redis, and Gmail SMTP.**
 
-ColdReach AI helps you keep contacts, write an email once, add one or many recipients, review the message, and send it through your connected Gmail account.
+ColdReach AI helps you track job applications, prepare personalized recruiter or application emails, review each message, and send it through your connected Gmail account.
 
-> **Project status:** Development MVP. Real SMTP sending is enabled when `DRY_RUN` is unset; set `DRY_RUN=true` to simulate sends while testing. Test with an email address you own. This project has not been production-hardened for bulk sending.
+> **Project status:** Development MVP. There is no dry-run mode: confirming **Send campaign** sends real email through Gmail SMTP. Test only with an email address you own. This project has not been production-hardened for bulk sending.
+>
+> **Internal-use only:** This project has no sign-in. The API binds to loopback and rejects cross-origin write requests. Do not expose it to your network or the public internet.
 
 ## What can I do with ColdReach AI?
 
-- **Add contacts:** Enter contacts manually or import them from a CSV file.
+- **Add contacts:** Paste multiple email addresses or import them from a CSV file.
+- **Track job applications:** Save the company, role, recruiter, recipient email, job link, application date, and outcome.
+- **Write job emails:** Start from an application or recruiter-introduction template, personalize it, preview it, and approve it before sending.
 - **Add many recipients at once:** Paste email addresses into the campaign recipient box. Separate them with new lines, commas, or semicolons.
 - **Create an email campaign:** Write the subject and message once.
 - **Personalize messages:** Use fields such as `{{firstName}}`, `{{company}}`, and `{{email}}` where contact details are available.
@@ -30,6 +34,7 @@ The dashboard includes these areas:
 | --- | --- |
 | Dashboard | View an overview of campaign activity |
 | Contacts | View, add, and import contacts |
+| Jobs | Track applications and prepare one-to-one job emails |
 | Campaigns | Create, review, and launch email campaigns |
 | Automation | Manage campaign scheduling and follow-up settings |
 | Replies | Record a reply manually |
@@ -54,9 +59,26 @@ You do not need a CSV file just to send to several people.
    You can also separate addresses with commas or semicolons.
 6. Review the recipient list and message preview.
 7. Save the campaign as a draft.
-8. Review the campaign, then use **Review & launch** when ready.
+8. Review the campaign, then use **Send campaign** and confirm the prompt when ready. This sends real email.
 
 The system is designed to queue a separate message for each recipient rather than expose all recipients in one shared To/CC line. Only email people you are permitted to contact, and respect opt-outs.
+
+## Track and email job applications
+
+1. Open **Jobs** and add the company, role, recruiter/contact, recipient email, job link, and application date.
+2. Choose **Job application** or **Recruiter introduction**. Edit the subject and body templates as needed.
+3. Optionally select a PDF resume (up to 10 MB). It is stored outside the web app and attached only to that application's first email.
+4. Use the live preview to check how `{{firstName}}`, `{{company}}`, `{{jobTitle}}`, `{{email}}`, and `{{jobUrl}}` render.
+5. Save the application as a draft. Drafts are not sent automatically.
+6. Use **Preview & approve**, review the saved message and attachment, and approve it.
+7. Click **Send application** and confirm the recipient. The worker sends one email and updates the application status.
+8. For a sent application, preview and explicitly approve one scheduled follow-up. It is cancelled when a reply or outcome is recorded in the app.
+9. Record later outcomes such as **Replied**, **Interview**, or **Rejected** from the Jobs page.
+
+The send action uses real Gmail SMTP. A provider-accepted message is not proof of inbox delivery; check the recipient mailbox and follow the employer's application instructions.
+Job applications are one-to-one messages, not a bulk-campaign workflow. Follow each employer's instructions and avoid repetitive follow-ups. Inbox reply detection is not included; record replies manually in Jobs or Replies.
+
+Resume PDFs use private local filesystem storage by default, outside the repository, and are managed through the local app. Set `RESUME_STORAGE_DIR` in `.env` to override the location; the configured directory must remain outside the project. SMTP credentials remain server-side in `.env` and are never returned by the API.
 
 ## Technology used
 
@@ -184,36 +206,26 @@ ColdReach AI uses Gmail SMTP for outgoing messages.
 3. Create an App Password if Google makes that option available for your account.
 4. Follow Google's [App Password instructions](https://support.google.com/accounts/answer/185833).
 5. Put the Gmail address and App Password into the corresponding variables in your root `.env` file. Use the exact variable names shown in `.env.example`.
-6. Keep `DRY_RUN=true` while testing the application.
+6. Sending is controlled in the application: saving a draft does not send anything, and confirming **Send campaign** sends real email.
 
 Do not use your normal Gmail password. Do not paste your App Password into source code, README files, screenshots, or chat messages. Some Google Workspace accounts may have administrator restrictions on App Passwords.
 
-### First test: dry run
+### Test with your own mailbox
 
-1. Keep `DRY_RUN=true`.
+1. Make sure Gmail SMTP credentials are valid.
 2. Start the API, worker, and dashboard.
-3. Create a campaign using one test recipient you control.
+3. Create a campaign using only a test recipient you control.
 4. Review the subject, body, and recipient.
-5. Save the draft and use the review-and-launch step.
-6. Check the worker terminal for the dry-run result.
-
-A dry run checks the queue workflow; **it does not send a real email**.
-
-### Send one real test email
-
-Only after confirming that the SMTP settings and campaign content are correct:
-
-1. Change `DRY_RUN=true` to `DRY_RUN=false` in `.env`.
-2. Restart the API and worker so they load the new setting.
-3. Create or review a campaign addressed to one mailbox you own.
-4. Launch it manually.
-5. Check the worker terminal and the recipient's inbox (including Spam).
+5. Save the draft, then click **Send campaign** and confirm the real send.
+6. Check the worker terminal and the recipient's inbox (including Spam).
 
 An SMTP server accepting a message does not guarantee inbox delivery. Test one recipient before using a larger recipient list. Follow Gmail sending limits and applicable rules.
 
-## Import contacts from CSV (optional)
+## Add contacts by paste or CSV
 
-Manual recipient entry is the main quick way to add recipients to a campaign. CSV import is also available when you already have a contact list.
+Manual recipient entry is the main quick way to add recipients to a campaign. You can also save addresses to your Contacts directory or import them from a CSV.
+
+To save addresses directly to the Contacts directory, open **Contacts**, paste one email address per line (or separate addresses with commas or semicolons), then select **Save email addresses**. Valid addresses are added individually; existing addresses are skipped and invalid entries are reported. This does not send email.
 
 The CSV importer expects `email`. These optional columns are supported:
 
@@ -285,7 +297,7 @@ This is a **development MVP**, not a production-ready bulk email service. Import
 - Replies are recorded manually in the Replies page. Gmail inbox reply synchronization is not implemented.
 - Gmail SMTP sends outgoing messages; SMTP does not read replies from your inbox.
 - Bounce and provider delivery-event integrations need further work before delivery analytics can be treated as authoritative.
-- Authentication, authorization, tenant isolation, and production-grade secret management need to be added.
+- There is no sign-in or user isolation. Keep the app on the local machine; add authentication and authorization before any network or multi-user deployment.
 - Unsubscribe and suppression behaviour must be fully tested before any real outreach.
 - Reliability, idempotency, migrations, monitoring, and end-to-end tests need further hardening.
 
